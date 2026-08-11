@@ -96,10 +96,20 @@ def _truthtable(inputs, pcdata):
         return TruthTable(inputs, pcdata)
 
 
-def expr2truthtable(expr):
-    """Convert an expression into a truth table."""
-    inputs = [ttvar(v.names, v.indices) for v in expr.inputs]
-    return truthtable(inputs, expr.iter_image())
+def expr2truthtable(expr, inputs=None):
+    """Convert an expression into a truth table.
+
+    By default the table's inputs are ``expr.inputs`` (the variables that
+    survive simplification). Pass an explicit ``inputs`` sequence -- a
+    superset of ``expr.inputs`` -- to force additional variables into the
+    table, e.g. when the variable count is fixed externally and some
+    variables may be simplified out of (or never appear in) a given
+    expression.
+    """
+    vs = expr.inputs if inputs is None else inputs
+    tt_inputs = [ttvar(v.names, v.indices) for v in vs]
+    outputs = (expr.restrict(point) for point in boolfunc.iter_points(vs))
+    return truthtable(tt_inputs, outputs)
 
 
 def truthtable2expr(tt, conj=False):
