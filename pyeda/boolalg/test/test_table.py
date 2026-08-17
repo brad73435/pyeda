@@ -3,6 +3,8 @@ Test table Boolean functions
 """
 
 
+import pytest
+
 from pyeda.boolalg.expr import Xor, exprvar
 from pyeda.boolalg.table import (expr2truthtable, truthtable, truthtable2expr,
                                  ttvar)
@@ -100,6 +102,19 @@ def test_table():
     assert tt.satisfy_count() == 8
 
     assert truthtable((a, b), "0000").satisfy_one() is None
+
+
+def test_expr2truthtable_inputs():
+    f = Xor(a, b, c)
+
+    # explicit inputs superset forces an unused variable into the table
+    tt = expr2truthtable(f, inputs=[a, b, c, d])
+    assert tt.inputs == (aa, bb, cc, dd)
+
+    # inputs missing a variable that's actually in the expression
+    with pytest.raises(ValueError, match="variables not in inputs") as exc_info:
+        expr2truthtable(f, inputs=[a, b])
+    assert "c" in str(exc_info.value)
 
 
 def test_ops():
