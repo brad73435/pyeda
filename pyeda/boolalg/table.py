@@ -106,7 +106,14 @@ def expr2truthtable(expr, inputs=None):
     variables may be simplified out of (or never appear in) a given
     expression.
     """
-    vs = expr.inputs if inputs is None else inputs
+    if inputs is None:
+        vs = expr.inputs
+    else:
+        vs = inputs
+        missing = set(expr.inputs) - set(vs)
+        if missing:
+            fstr = "expr contains variables not in inputs: {}"
+            raise ValueError(fstr.format(", ".join(str(v) for v in missing)))
     tt_inputs = [ttvar(v.names, v.indices) for v in vs]
     outputs = (expr.restrict(point) for point in boolfunc.iter_points(vs))
     return truthtable(tt_inputs, outputs)
