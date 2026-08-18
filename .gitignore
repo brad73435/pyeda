@@ -26,4 +26,4 @@ cover
 
 # Other
 .ipynb*
-
+.DS_store
